@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Social App - Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container" style="margin-top:40px;">
+  <h1>🌐 Mini Social App</h1>
+
+  <div class="card">
+    <h3>Create Profile</h3>
+    <input id="username" placeholder="Enter username">
+    <input id="bio" placeholder="Short bio (optional)">
+    <button onclick="createUser()">Create Profile</button>
+  </div>
+
+  <div class="card">
+    <h3>Login as existing user</h3>
+    <select id="userSelect"></select>
+    <button onclick="loginSelected()">Login</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  async function loadUsers() {
+    const res = await fetch("/api/users");
+    const users = await res.json();
+    const select = document.getElementById("userSelect");
+    select.innerHTML = users.map(u => `<option value="${u.id}">${u.username}</option>`).join("");
+  }
+
+  async function createUser() {
+    const username = document.getElementById("username").value.trim();
+    const bio = document.getElementById("bio").value.trim();
+    if (!username) return alert("Please enter a username");
+
+    const res = await fetch("/api/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, bio })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      return alert(err.error || "Could not create profile");
+    }
+
+    const user = await res.json();
+    setCurrentUserId(user.id);
+    window.location.href = "feed.html";
+  }
+
+  function loginSelected() {
+    const select = document.getElementById("userSelect");
+    if (!select.value) return alert("No users yet - create one first");
+    setCurrentUserId(Number(select.value));
+    window.location.href = "feed.html";
+  }
+
+  loadUsers();
+</script>
+
+</body>
+</html>

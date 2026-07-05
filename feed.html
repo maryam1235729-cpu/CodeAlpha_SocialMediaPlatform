@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Social App - Feed</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h3>Create a Post</h3>
+    <textarea id="postText" placeholder="What's on your mind?"></textarea>
+    <button onclick="createPost()">Post</button>
+  </div>
+
+  <div class="card">
+    <h3>Feed</h3>
+    <div id="feed"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  requireLogin();
+  const currentUserId = getCurrentUserId();
+
+  async function createPost() {
+    const text = document.getElementById("postText").value.trim();
+    if (!text) return alert("Write something first!");
+
+    await fetch("/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: currentUserId, text })
+    });
+
+    document.getElementById("postText").value = "";
+    loadPosts();
+  }
+
+  async function loadPosts() {
+    const res = await fetch("/api/posts");
+    const posts = await res.json();
+
+    document.getElementById("feed").innerHTML = posts.map(p => `
+      <div class="post">
+        <div class="post-header">${p.username}</div>
+        <div>${p.text}</div>
+        <small>${p.createdAt}</small>
+        <div class="actions">
+          <button onclick="likePost(${p.id})">👍 Like (${p.likes.length})</button>
+        </div>
+        <div class="comments">
+          ${p.comments.map(c => `<div class="comment"><b>${c.username}:</b> ${c.text}</div>`).join("")}
+        </div>
+        <input placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment(${p.id}, this)">
+      </div>
+    `).join("");
+  }
+
+  async function likePost(postId) {
+    await fetch(`/api/posts/${postId}/like`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: currentUserId })
+    });
+    loadPosts();
+  }
+
+  async function addComment(postId, inputEl) {
+    const text = inputEl.value.trim();
+    if (!text) return;
+
+    await fetch(`/api/posts/${postId}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: currentUserId, text })
+    });
+
+    inputEl.value = "";
+    loadPosts();
+  }
+
+  renderNavbar("feed");
+  loadPosts();
+  setInterval(loadPosts, 3000);
+</script>
+
+</body>
+</html>

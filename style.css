@@ -1,0 +1,117 @@
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+body {
+  background: #f0f2f5;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar {
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  margin-bottom: 20px;
+}
+
+.navbar .brand {
+  font-weight: bold;
+  color: #1877f2;
+  font-size: 20px;
+}
+
+.navbar .links a {
+  margin-left: 15px;
+  text-decoration: none;
+  color: #333;
+  font-weight: bold;
+}
+
+.navbar .links a.active {
+  color: #1877f2;
+}
+
+.navbar .user {
+  font-size: 14px;
+  color: gray;
+}
+
+.navbar button {
+  width: auto;
+  padding: 6px 12px;
+  margin-left: 15px;
+  background: #e4e6eb;
+  color: #333;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 0 20px 40px;
+}
+
+h1 {
+  text-align: center;
+  color: #1877f2;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  margin-bottom: 15px;
+}
+
+input, textarea, select, button {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #1877f2;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #145dbf;
+}
+
+.post {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.post-header {
+  font-weight: bold;
+  color: #1877f2;
+}
+
+.actions button {
+  width: auto;
+  padding: 5px 10px;
+  margin-right: 5px;
+  font-size: 13px;
+}
+
+.comment {
+  background: #f7f7f7;
+  padding: 5px 10px;
+  border-radius: 5px;
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+small { color: gray; }

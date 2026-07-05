@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Social App - Profile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h3>My Profile</h3>
+    <div id="myProfile"></div>
+  </div>
+
+  <div class="card">
+    <h3>All Users</h3>
+    <div id="usersList"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  requireLogin();
+  const currentUserId = getCurrentUserId();
+
+  async function loadMyProfile() {
+    const res = await fetch("/api/users/" + currentUserId);
+    const user = await res.json();
+    document.getElementById("myProfile").innerHTML = `
+      <p><b>${user.username}</b> - ${user.bio || "No bio"}<br>
+      <small>${user.followers.length} followers | ${user.following.length} following</small></p>
+    `;
+  }
+
+  async function loadUsers() {
+    const res = await fetch("/api/users");
+    const users = await res.json();
+
+    const others = users.filter(u => u.id !== currentUserId);
+
+    document.getElementById("usersList").innerHTML = others.map(u => {
+      const isFollowing = u.followers.includes(currentUserId);
+      return `
+        <div class="post">
+          <b>${u.username}</b> - ${u.bio || "No bio"} <br>
+          <small>${u.followers.length} followers | ${u.following.length} following</small><br>
+          <button style="width:auto" onclick="followUser(${u.id})">${isFollowing ? "Following ✓" : "Follow"}</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function followUser(targetId) {
+    await fetch(`/api/users/${targetId}/follow`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ followerId: currentUserId })
+    });
+    loadMyProfile();
+    loadUsers();
+  }
+
+  renderNavbar("profile");
+  loadMyProfile();
+  loadUsers();
+</script>
+
+</body>
+</html>
